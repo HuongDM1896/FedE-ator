@@ -22,7 +22,7 @@ This *requirements.txt* includes tensorflow to run the provided example Flwr.
 Download code:
 
 ```bash
-git clone git@gitlab.irit.fr:huongdm/huong_delight/eflwr.git
+git clone https://gitlab.irit.fr/sepia-pub/delight/eflwr.git
 ```
 
 Go to Run directory:
