@@ -1,0 +1,55 @@
+{
+    "instance": "fedAvg_cifar10",
+    "output_dir": "/home/mdo/Test/eflwr/Log",
+    "server": {
+        "command": "python3",
+        "args": [
+            "/home/mdo/Test/eflwr/Flower_v1/server.py",
+            "-r 1",
+            "-s fedAvg"
+        ],
+        "additional_env_var": [
+            ""
+        ],
+        "ip": "172.16.66.26",
+        "port": 8080
+    },
+    "clients": [
+        {
+            "name": "client1",
+            "command": "python3",
+            "args": [
+                "/home/mdo/Test/eflwr/Flower_v1/client.py",
+                "cifar10"
+            ],
+            "additional_env_var": [
+                ""
+            ],
+            "ip": "172.16.66.38"
+        },
+        {
+            "name": "client2",
+            "command": "python3",
+            "args": [
+                "/home/mdo/Test/eflwr/Flower_v1/client.py",
+                "cifar10"
+            ],
+            "additional_env_var": [
+                ""
+            ],
+            "ip": "172.16.66.4"
+        },
+        {
+            "name": "client3",
+            "command": "python3",
+            "args": [
+                "/home/mdo/Test/eflwr/Flower_v1/client.py",
+                "cifar10"
+            ],
+            "additional_env_var": [
+                ""
+            ],
+            "ip": "172.16.66.65"
+        }
+    ]
+}

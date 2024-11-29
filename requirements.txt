@@ -1,0 +1,5 @@
+flwr==1.13.0
+flwr-datasets==0.4.0
+tensorflow==2.16.1
+tensorflow-datasets==4.4.0
+expetator

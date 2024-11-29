@@ -1,0 +1,2 @@
+hostname fullname nproc duration startTime endTime hostlist
+gros-26.nancy.grid5000.fr flower 72 63.11417317390442 1732808838 1732808902 gros-26.nancy.grid5000.fr;gros-38.nancy.grid5000.fr;gros-4.nancy.grid5000.fr;gros-65.nancy.grid5000.fr
