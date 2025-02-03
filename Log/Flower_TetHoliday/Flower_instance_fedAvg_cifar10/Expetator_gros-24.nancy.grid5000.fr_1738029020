@@ -1,5 +1,0 @@
-hostname fullname nproc duration startTime endTime fmin fmax hostlist
-gros-24.nancy.grid5000.fr flower 72 1814.2612590789795 1738029039 1738030854 1000000 2000000 gros-24.nancy.grid5000.fr;gros-43.nancy.grid5000.fr;gros-44.nancy.grid5000.fr;gros-53.nancy.grid5000.fr
-gros-24.nancy.grid5000.fr flower 72 1563.4256737232208 1738030908 1738032473 1000000 2200000 gros-24.nancy.grid5000.fr;gros-43.nancy.grid5000.fr;gros-44.nancy.grid5000.fr;gros-53.nancy.grid5000.fr
-gros-24.nancy.grid5000.fr flower 72 1746.158805847168 1738032489 1738034236 1000000 2000000 gros-24.nancy.grid5000.fr;gros-43.nancy.grid5000.fr;gros-44.nancy.grid5000.fr;gros-53.nancy.grid5000.fr
-gros-24.nancy.grid5000.fr flower 72 1574.0270216464996 1738034252 1738035827 1000000 2200000 gros-24.nancy.grid5000.fr;gros-43.nancy.grid5000.fr;gros-44.nancy.grid5000.fr;gros-53.nancy.grid5000.fr
