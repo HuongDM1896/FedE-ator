@@ -2,20 +2,15 @@
     "instance": "fedAvg2Clients_cifar10",
     "output_dir": "/home/mdo/Framework/eflwr/Log",
     "dvfs": {
-        "dummy": false,
+        "dummy": true,
         "baseline": false,
-        "frequencies": [
-            1000000,
-            1400000,
-            1800000,
-            2200000
-        ]
+        "frequencies": null
     },
     "server": {
         "command": "python3",
         "args": [
             "/home/mdo/Framework/eflwr/Flower_v1/server_1.py",
-            "-r 25",
+            "-r 1",
             "-s fedAvg2Clients"
         ],
         "additional_env_var": [
