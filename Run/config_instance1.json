@@ -1,17 +1,27 @@
 {
     "instance": "fedAvg_cifar10",
-    "output_dir": "/home/mdo/Test/eflwr/Log",
+    "output_dir": "/home/mdo/Framework/eflwr/Log",
+    "dvfs": {
+        "dummy": false,
+        "baseline": false,
+        "frequencies": [
+            1000000,
+            1400000,
+            1800000,
+            2200000
+        ]
+    },
     "server": {
         "command": "python3",
         "args": [
-            "/home/mdo/Test/eflwr/Flower_v1/server.py",
-            "-r 1",
+            "/home/mdo/Framework/eflwr/Flower_v1/server_1.py",
+            "-r 25",
             "-s fedAvg"
         ],
         "additional_env_var": [
             ""
         ],
-        "ip": "172.16.66.26",
+        "ip": "172.16.66.76",
         "port": 8080
     },
     "clients": [
@@ -19,37 +29,43 @@
             "name": "client1",
             "command": "python3",
             "args": [
-                "/home/mdo/Test/eflwr/Flower_v1/client.py",
-                "cifar10"
+                "/home/mdo/Framework/eflwr/Flower_v1/client_1.py",
+                "cifar10",
+                "1",
+                "3"
             ],
             "additional_env_var": [
                 ""
             ],
-            "ip": "172.16.66.38"
+            "ip": "172.16.66.77"
         },
         {
             "name": "client2",
             "command": "python3",
             "args": [
-                "/home/mdo/Test/eflwr/Flower_v1/client.py",
-                "cifar10"
+                "/home/mdo/Framework/eflwr/Flower_v1/client_1.py",
+                "cifar10",
+                "2",
+                "3"
             ],
             "additional_env_var": [
                 ""
             ],
-            "ip": "172.16.66.4"
+            "ip": "172.16.66.78"
         },
         {
             "name": "client3",
             "command": "python3",
             "args": [
-                "/home/mdo/Test/eflwr/Flower_v1/client.py",
-                "cifar10"
+                "/home/mdo/Framework/eflwr/Flower_v1/client_1.py",
+                "cifar10",
+                "3",
+                "3"
             ],
             "additional_env_var": [
                 ""
             ],
-            "ip": "172.16.66.65"
+            "ip": "172.16.66.79"
         }
     ]
 }

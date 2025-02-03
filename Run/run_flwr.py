@@ -63,81 +63,6 @@ flower_dir = os.path.join(output_dir, f"Flower_{experiment_suffix}")
 log_exp_dir = os.path.join(flower_dir, f"Flower_instance_{instance_name}", f"Flwr_{current_time}")
 os.makedirs(log_exp_dir, exist_ok=True)
 
-# Define the log-checking function
-def check_flower_logs(client_logs, server_log, output_file):
-    """
-    Check Flower client and server logs for success indicators.
-
-    Args:
-        client_logs (list of str): Paths to the client log files.
-        server_log (str): Path to the server log file.
-        output_file (str): Path to the output log file to write the result.
-    """
-    client_success_keywords = ["Sent reply", "Received", "Disconnect and shut down"]
-    server_success_keywords = ["[SUMMARY]", "Run finished", "History (metrics, distributed, evaluate)"]
-
-    # Helper function to check if all keywords are in the log content
-    def check_keywords_in_log(log_path, keywords):
-        if not os.path.exists(log_path):
-            return False, f"Log file not found: {log_path}"
-        try:
-            with open(log_path, "r") as file:
-                lines = file.readlines()[-10:]  # Read the last 10 lines for efficiency
-                log_content = "".join(lines)
-                return all(keyword in log_content for keyword in keywords), log_content
-        except Exception as e:
-            return False, f"Error reading log file {log_path}: {e}"
-
-    # Check client logs
-    client_results = []
-    for log_path in client_logs:
-        success, log_content = check_keywords_in_log(log_path, client_success_keywords)
-        client_results.append(success)
-        if not success:
-            print(f"Client log check failed: {log_path}\nLog Content:\n{log_content}")
-
-    # Check server log
-    server_success, server_log_content = check_keywords_in_log(server_log, server_success_keywords)
-    if not server_success:
-        print(f"Server log check failed: {server_log}\nLog Content:\n{server_log_content}")
-
-    # Determine final success status
-    if all(client_results) and server_success:
-        result = "Success all"
-    else:
-        result = "Failure"
-
-    # Write the result to the output file
-    with open(output_file, "w") as out_file:
-        out_file.write(f"Result: {result}\n")
-        if server_success:
-            out_file.write(f"Server log content:\n{server_log_content}\n")
-        else:
-            out_file.write("Server log check failed.\n")
-        for idx, (success, log_path) in enumerate(zip(client_results, client_logs)):
-            if success:
-                out_file.write(f"Client {idx + 1} ({log_path}) log check passed.\n")
-            else:
-                out_file.write(f"Client {idx + 1} ({log_path}) log check failed.\n")
-
-    print(f"Check completed. Result: {result}. Details written to {output_file}")
-    return result
-
-# Function to run kill.py on failure
-def run_kill_script():
-    """
-    Run the kill.py script if the experiment fails.
-    """
-    kill_script_path = os.path.join(current_dir, "kill.py")
-    if not os.path.exists(kill_script_path):
-        print("kill.py script not found.")
-        return
-    try:
-        print("Executing kill.py due to failure...")
-        subprocess.run(["python3", kill_script_path], check=True)
-    except subprocess.CalledProcessError as e:
-        print(f"Error executing kill.py: {e}")
-
 # Run the server and clients
 try:
     # Start server process and store it
@@ -172,15 +97,7 @@ try:
     for client_process in client_processes:
         client_process.wait()
 
-    print("========== Checking Logs ==========")
-    output_file = os.path.join(log_exp_dir, "flower_log_summary.txt")
-    result = check_flower_logs(client_log_paths, server_log_path, output_file)
-
-    if result == "Failure":
-        run_kill_script()
-
-    print("========== Experiment Finished ==========")
-
 except Exception as e:
     print(f"An error occurred: {e}")
     sys.exit(1)
+
