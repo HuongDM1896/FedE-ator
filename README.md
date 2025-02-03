@@ -38,7 +38,7 @@ This framework requires:
   ```
 *Note:* `requirements.txt` includes TensorFlow for running the provided Flower example.
 
-Navifate to `Run` directory:
+Navigate to `Run` directory:
 
 ```bash
 cd Run
@@ -187,6 +187,11 @@ Follow these steps to run an example:
 ```bash
 oarsub -I -l host=4,walltime=2
 ```
+Make sure your are in`eflwr/Run/`:
+```bash
+cd Run
+```
+
 2. Configure
 
 `config_instance1.json` and `config_instance2.json` provide two examples of instance configuration. All fields are configured but "output_dir" and "args" must be updated with your directories setting.
@@ -203,7 +208,7 @@ python3 collect_ip.py
 
 4. Run the Single Instance or Campaign
 
-Run single instance1 with `/Run/config_instance1.json`, 2 repetitions:
+Run single instance1 with `config_instance1.json`, 2 repetitions:
 ```bash
 python3 measure.py -c config_instance1.json -x SingleTest -r 2
 ```
