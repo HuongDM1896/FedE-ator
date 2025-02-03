@@ -1,0 +1,16 @@
+Result: Success all
+Server log content:
+[92mINFO [0m:      aggregate_evaluate: received 3 results and 0 failures
+[92mINFO [0m:      
+[92mINFO [0m:      [SUMMARY]
+[92mINFO [0m:      Run finished 1 round(s) in 23.03s
+[92mINFO [0m:      	History (loss, distributed):
+[92mINFO [0m:      		round 1: 2.3026235103607178
+[92mINFO [0m:      	History (metrics, distributed, evaluate):
+[92mINFO [0m:      	{'accuracy': [(1, 0.10000000149011612)]}
+[92mINFO [0m:      
+No Bottleneck unit testing available.
+
+Client 1 (/home/mdo/Framework/eflwr/Log/Flower_back2/Flower_instance_fedAvg_cifar10/Flwr_20250113_132645/Client_172.16.66.81) log check passed.
+Client 2 (/home/mdo/Framework/eflwr/Log/Flower_back2/Flower_instance_fedAvg_cifar10/Flwr_20250113_132645/Client_172.16.66.91) log check passed.
+Client 3 (/home/mdo/Framework/eflwr/Log/Flower_back2/Flower_instance_fedAvg_cifar10/Flwr_20250113_132645/Client_172.16.66.99) log check passed.
