@@ -1,0 +1,13 @@
+# Ignore logs and cache
+*.log
+*.tmp
+
+# Ignore directories
+Log/*
+Log_autres/*
+
+# But keep the directories themselves
+!Log/.gitkeep
+!Log_autres/.gitkeep
+
+
