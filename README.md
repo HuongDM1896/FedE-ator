@@ -36,7 +36,7 @@ This framework requires:
   ```bash
   pip install -r requirements.txt
   ```
-*Note:* `requirements.txt` includes TensorFlow for running the provided Flower example.
+*Note:* `requirements.txt` includes TensorFlow, scikit-learn and numpy for running the provided Flower example.
 
 Navigate to `Run` directory:
 
