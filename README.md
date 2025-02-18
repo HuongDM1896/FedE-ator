@@ -165,8 +165,7 @@ oarsub -I -l host=4,walltime=2
 ```
 Reserve 4 hosts (GPU) (1 server + 3 clients) for 2 hours:
 ```bash
-oarsub -p "gpu_count>0" -l host=4,walltime=2 -t exotic -I #lyon
-oarsub -p "gpu_count>0" -l host=4,walltime=2 -I #lille
+oarsub -I -t exotic -l {"cluster='drac'"}/host=3,walltime=2 # grenoble
 ```
 
 Make sure your are in`eflwr/Run/`:
