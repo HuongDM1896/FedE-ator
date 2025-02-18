@@ -3,7 +3,7 @@
         "1": {
             "instance": "fedAvg_cifar10",
             "output_dir": "/home/mdo/Framework/eflwr/Log",
-            "dvfs": {
+            "dvfs_cpu": {
                 "dummy": true,
                 "baseline": false,
                 "frequencies": null
@@ -57,7 +57,7 @@
         "2": {
             "instance": "fedAvg2Clients_cifar10",
             "output_dir": "/home/mdo/Framework/eflwr/Log",
-            "dvfs": {
+            "dvfs_cpu": {
                 "dummy": true,
                 "baseline": false,
                 "frequencies": null

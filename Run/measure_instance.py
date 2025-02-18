@@ -6,7 +6,7 @@ import json
 import time
 import expetator.experiment as experiment
 from expetator.monitors import Mojitos
-from expetator.leverages import Dvfs
+from expetator.leverages import Dvfs, GpuClock
 #import run_flwr as run_flwr
 
 # Set up argument parser
@@ -37,13 +37,27 @@ if instance_key not in config_data["instances"]:
 # Load config instance 
 config = config_data["instances"][instance_key]
 
-# Extract DVFS from config
-dvfs_config = config.get("dvfs", {})
-dvfs = Dvfs(
-    dummy=dvfs_config.get("dummy", False),
-    baseline=dvfs_config.get("baseline", False),
-    frequencies=dvfs_config.get("frequencies", None)
-)
+# extract DVFS infor (cpu and gpu)
+if "dvfs_cpu" in config:
+    dvfs_config = config["dvfs_cpu"]
+    dvfs = Dvfs(
+        dummy=dvfs_config.get("dummy", False),
+        baseline=dvfs_config.get("baseline", False),
+        frequencies=dvfs_config.get("frequencies", None)
+    )
+    LEVERAGES = [dvfs]
+elif "dvfs_gpu" in config:
+    dvfs_config = config["dvfs_gpu"]
+    dvfs = GpuClock(
+        dummy=dvfs_config.get("dummy", False),
+        baseline=dvfs_config.get("baseline", False),
+        steps=dvfs_config.get("steps", 2),
+        zoomfrom=dvfs_config.get("zoomfrom", 0),
+        zoomto=dvfs_config.get("zoomto", 0)
+    )
+    LEVERAGES = [dvfs]
+else:
+    LEVERAGES = []
 
 # Log directory
 log_dir = config["output_dir"]
@@ -78,7 +92,7 @@ if __name__ == "__main__":
     experiment.run_experiment(
         flower_log_dir, 
         [DemoBench()],
-        leverages=[dvfs],
+        leverages= LEVERAGES,
         monitors=[Mojitos(sensor_set={'user', 'rxp', 'dram0'})],
         times=args.repeat
     )
