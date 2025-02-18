@@ -9,6 +9,7 @@ This project provides tools to measure the energy consumption of Flower-based fe
 - [Usage](#usage)
   - [FL framework](#fl-framework)
   - [Configure instances for CPU](#configure-instance-for-cpu)
+  - [Configure instances for GPU](#configure-instance-for-gpu)
   - [Run exp](#run-exp)
 - [Quickstart](#quickstart)
   - [Step 1. Reserve the Hosts in G5K](#step-1-reserve-the-hosts-in-g5k)
