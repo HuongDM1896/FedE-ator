@@ -6,8 +6,6 @@
 Log/*
 Log_autres/*
 
-# But keep the directories themselves
-# !Log/.gitkeep
-# !Log_autres/.gitkeep
+
 
 

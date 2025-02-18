@@ -7,14 +7,13 @@ This project provides tools to measure the energy consumption of Flower-based fe
 - [Getting Started](#getting-started)
 - [Installation](#installation)
 - [Usage](#usage)
-  - [Step 1. Configure](#step-1-configure)
-  - [Step 2. Reserve the Hosts in G5K](#step-2-reserve-the-hosts-in-g5k)
+- [Quickstart](#quickstart)
+  - [Step 1. Reserve the Hosts in G5K](#step-1-reserve-the-hosts-in-g5k)
+  - [Step 2. Configure](#step-2-configure)
   - [Step 3. Collect IP](#step-3-collect-ip)
-  - [Step 4. Run the Campaign or Instance](#step-4-run-the-campaign-or-instance)
+  - [Step 4. Run the Campaign or Instance](#step-4-run-the-campaign-or-single-instance)
   - [Step 5. Output](#step-5-output)
   - [Step 6. Clean Up](#step-6-clean-up)
-- [Quickstart](#quickstart)
-- [Output Structure](#output-structure)
 - [License](#license)
 
 ## Getting Started
@@ -36,7 +35,7 @@ This framework requires:
   ```bash
   pip install -r requirements.txt
   ```
-*Note:* `requirements.txt` includes TensorFlow, scikit-learn and numpy for running the provided Flower example.
+*Note:* `requirements.txt` includes `TensorFlow`, `scikit-learn` and `numpy` for running the provided Flower example. These packages requirement will be removed in official version.
 
 Navigate to `Run` directory:
 
@@ -46,144 +45,92 @@ cd Run
 
 ## Usage
 
-- FL scripts can be updated in `Flower_v1`.
-- Configure each instance of experiment in `Run\config_instance*.json`.
-- Follow these steps to config and run your experiment (or jump to [Quickstart](#quickstart) to run an example).
+- FL scripts can be updated, example in `Flower_v1`.
+- Configure instances of experiment in a json format, structure is shown below.
 
-### Step 1. Reserve the Hosts in G5K
+  - **instances** includes **"1"**, **"2"** ,... are identifies of each instance.
+  - **instance**: name of instance.
+  - **output_dir**: location stores the output files (experiment log and energy monitoring output).
+  - **dvfs**: choose only one in 3 settings, detects all available CPU frequencies and go through all of them.
+    - `dummy`: for testing in min and max CPU freq (`false` or `true`).
+    - `baseline`: for testing in max CPU freq (`false` or `true`).
+    - `frequencies`: Limits to the provided list of frequencies (`null` or `int list []`).
 
-Reserve the required number of hosts (*See the [document of G5K](https://www.grid5000.fr/w/Getting_Started#Reserving_resources_with_OAR:_the_basics) for more details*)
-```bash
-oarsub -I -l host=[number_of_hosts],walltime=[duration]
-```
+      **Remark:** check the available frequencies before using oftion `frequencies`.
 
-### Step 2. Configure
-Edit the JSON configuration file (`config_instance*.json`) to specify experiment details. You can create multiple `config_instance*.json` files with the * is numbering of instance (the numbers must be consecutive positive integers starting from 1.)
-
-```bash
-vim config_instance1.json
-```
-
-Example structure:
-
-```json
-{
-    "instance": "fedAvg_cifar10",
-    "output_dir": "/home/mdo/Huong_DL/Log",
-    "dvfs": {
-        "dummy": false,
-        "baseline": false,
-        "frequencies": [2000000,2200000]
-    },
-    "server": {
-        "command": "python3",
-        "args": [
-            "Flower_v1/server.py",
-            "-r 50",
-            "-s fedAvg"
-        ],
-        "ip": "172.16.66.18",
-        "port": 8080
-    },
-    "clients": [
-        {
-            "name": "client1",
-            "command": "python3",
-            "args": [
-                "Flower_v1/client_1.py",
-                "cifar10",
-                "1",
-                "3"
-            ],
-            "ip": "172.16.66.2"
+      - Set the permissions and disable Turbo Boost first:
+      ```bash
+      bash "$(python3 -c "import expetator, os; print(os.path.join(os.path.dirname(expetator.__file__), 'leverages', 'dvfs_pct.sh'))")" init
+      ```
+      - Run this command to get available frequencies:
+      ```bash
+      python3 get_frequencies.py
+      ```
+      - Update extraced frequencies value to configure files.
+  - Structure of json config:
+    ```json
+    {
+        "instances": {
+            "1": {
+                "instance": "",
+                "output_dir": "",
+                "dvfs": {
+                    "dummy": true,
+                    "baseline": false,
+                    "frequencies": null
+                },
+                "server": {
+                    "command": "python3",
+                    "args": [
+                    ],
+                    "ip": "",
+                    "port": 8080
+                    },
+                "clients": [
+                {
+                    "name": "client1",
+                    "command": "python3",
+                    "args": [
+                    ],
+                    "ip": ""
+                },
+                {...},
+                {...}
+                ]
+            },
+            "2": {
+                "instance": "",
+                ...
+            }
         }
-        {
-            "name": "client2",
-            "command": "python3",
-            "args": [
-                "Flower_v1/client_1.py",
-                "cifar10",
-                "1",
-                "3"
-            ],
-            "ip": "172.16.66.3"
-        }
-    ]
-}
-```
+    }
+    ```
 
-- **instance**: The name of your experiment.
-- **output_dir**: Where to store the log files (experiment log and energy monitoring log).
-- **dvfs**: choose only one in 3 settings, detects all available frequencies and go through all of them.
-  - `dummy`: false or true (Only uses min and max frequency)
-  - `baseline`: false or true (Only uses max freq)
-  - `frequencies`: null or int list (Limits to the provided list of frequencies)
 
-**Remark:** check the available frequencies before using oftion `frequencies`.
+- 2 options of experiment: run single instance or all instances (a campaign).
 
-- Set the permissions and disable Turbo Boost first:
-```bash
-bash "$(python3 -c "import expetator, os; print(os.path.join(os.path.dirname(expetator.__file__), 'leverages', 'dvfs_pct.sh'))")" init
-```
-- Run this command to get available frequencies:
-```bash
-python3 get_frequencies.py
-```
-- Update extraced frequencies value to configure files.
-
-### Step 3. Collect IP
-
-Run the following command to generate a node list:
-```bash
-uniq $OAR_NODEFILE > nodelist
-```
-
-Automatically populate missing IP addresses in the JSON file:
-```bash
-python3 collect_ip.py
-```
-
-### Step 4. Run the Campaign or Single Instance
-
-Run campain:
-```bash
-python3 run_measure.py -x [experiment_name] -r [repetitions]
-```
-Run single instance:
-```bash
-python3 measure.py -c [config_file] -x [experiment_name] -r [repetitions]
-```
-- **[experiment_name]**: The name you use to identify your experiment.
-- **[repetitions]**: Number of repetitions for the experiment.
-
-### Step 5. Output
-
-The logs and energy monitoring data will be saved in the directory specified in the JSON configuration.
-
-### Step 6. Clean Up
-
-After the experiment:
-
-Exit the host:
+  <u>Run single instance</u>:
   ```bash
-  exit
+  python3 measure_instance.py -c [config_file] -i [instance] -x [experiment_name] -r [repetitions]
   ```
 
-Check the job ID:
-  ```bash
-  oarstat -u
-  ```
+  - **[config_file]**: The instances configuration file.
+  - **[instance]** : Identify number of single instance.
+  - **[experiment_name]**: The name you use to identify your experiment.
+  - **[repetitions]**: Number of repetitions for the experiment.
 
-Kill the job:
+  <u>Run campaign</u>:
   ```bash
-  oardel <job_id>
+  python3 measure_campaign.py -x [experiment_name] -c [config_file] -r [repetitions]
   ```
+  For campaign running, all instances which were defined in **[config_file]** will be used.
 
 ## Quickstart
 
-Follow these steps to run an example:
+### Step 1. Reserve the Hosts in G5K
 
-1. Reserve 4 hosts (1 server + 3 clients) for 2 hours:
+Reserve the required number of hosts (*See the [document of G5K](https://www.grid5000.fr/w/Getting_Started#Reserving_resources_with_OAR:_the_basics) for more details*)  
+<u>For example</u>: Reserve 4 hosts (1 server + 3 clients) for 2 hours:
 ```bash
 oarsub -I -l host=4,walltime=2
 ```
@@ -192,47 +139,71 @@ Make sure your are in`eflwr/Run/`:
 cd Run
 ```
 
-2. Configure
+### Step 2. Configure
+Create the JSON configuration file (e.g. `config_instances.json`) to specify experiment details includes one or more instances.
 
-`config_instance1.json` and `config_instance2.json` provide two examples of instance configuration. All fields are configured but "output_dir" and "args" must be updated with your directories setting.
-- `config_instance1.json`: fedAvg, cifar10, dvfs with min and max freq, 1 round.
-- `config_instance1.json`: fedAvg2Clients, cifar10, dvfs with min and max freq, 1 round.
+```bash
+vim config_instances.json
+```
 
+<u>For example</u>: `config_instances.json` provides two examples of instance configuration. All fields are configured except "`output_dir`" and "`args`" must be updated with your directories setting.
+- instance "`1`": fedAvg, cifar10, dvfs with min and max CPU freq, 1 round.
+- instance "`2`": fedAvg2Clients, cifar10, dvfs with min and max CPU freq, 1 round.
 
-3. Collect IP
+### Step 3. Collect IP
 
+Run the following command to collect/generate a node list:
 ```bash
 uniq $OAR_NODEFILE > nodelist
-python3 collect_ip.py
 ```
 
-4. Run the Single Instance or Campaign
-
-Run single instance1 with `config_instance1.json`, 2 repetitions:
+Automatically populate missing IP addresses in the JSON file:
 ```bash
-python3 measure.py -c config_instance1.json -x SingleTest -r 2
+python3 collect_ip.py -n nodelist -c config_instances.json
 ```
-Run a campaign with all config_instance*.json in `/Run`, 2 repetitions:
+
+### Step 4. Run the Campaign or Single Instance
+
+Run single instance with instance `1`, and 2 repetitions:
 ```bash
-python3 run_measure.py -x CampaignTest -r 2
+python3 measure_instance.py -c config_instances.json -i 1 -x SingleTest -r 2
 ```
 
-## Output Structure
+Run a campaign with all instances (`1` and `2`), and 2 repetitions:
+```bash
+python3 measure_instance.py -x CampaignTest -r 2
+```
 
-Example output directory:
+### Step 5. Output
+
+The logs and energy monitoring data will be saved in the directory specified in the JSON configuration.
+
+Output dir structure:
 
 ```plaintext
 /Flower_<x>
 ├── Flower_instance_<instance_name>
 │   ├── Expetator
 |   |   ├── config_instance*.json
-│   ├── Expetator_<host_info>
-│   ├── Expetator_<host_info>_power
-│   │   ├── <client_logs>
+│   ├── Expetator_<host_info>_<timestamp>_mojitos: mojitos outputs
+│   ├── Expetator_<host_info>_<timestamp>_power: wattmetter outputs
+│   ├── Expetator_<host_info>_<timestamp>: measurement log
+│   ├── Flwr_<timestamp>: Flower log
+│   │   ├── Client_<ip>
+│   │   ├── Server_<ip>
 │   ├── Flwr_<timestamp>
 │   │   ├── Client_<ip>
 │   │   ├── Server_<ip>
+│── Flower_instance_<instance_name>
 ```
+
+### Step 6. Clean Up
+
+After the experiment, exit the host and kill job if needed:
+  ```bash
+  exit
+  oardel <job_id>
+  ```
 
 ## License
 
