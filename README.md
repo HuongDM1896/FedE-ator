@@ -39,7 +39,7 @@ This framework requires:
   ```bash
   pip install -r requirements.txt
   ```
-*Note:* You also need to install `tensorflow`, `tensorflow-datasets` `scikit-learn` and `numpy` if you want to run the provided Flower example.
+*Note:* `requirements.txt` includes `tensorflow`, `tensorflow-datasets` `scikit-learn` and `numpy` using for the provided Flower example.
 
 Navigate to `Run` directory:
 
@@ -91,6 +91,7 @@ Configure instances of experiment in a json format, structure is shown below.
                     "args": [
                     ],
                     "ip": "",
+                    "modules": ["logger"],
                     "port": 8080
                     },
                 "clients": [
@@ -205,7 +206,7 @@ python3 measure_instance.py -c config_instances.json -i 1 -x SingleTest -r 2
 
 Run a campaign with all instances (`1` and `2`), and 2 repetitions:
 ```bash
-python3 measure_instance.py -x CampaignTest -r 2
+python3 measure_campaign.py -x CampaignTest -c config_instances.json -r 2
 ```
 
 ### Step 5. Output
@@ -225,6 +226,7 @@ Output dir structure:
 │   ├── Flwr_<timestamp>: Flower log
 │   │   ├── Client_<ip>
 │   │   ├── Server_<ip>
+│   │   ├── training_results_<instance_name>_<time>.csv
 │   ├── Flwr_<timestamp>
 │   │   ├── Client_<ip>
 │   │   ├── Server_<ip>

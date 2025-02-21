@@ -1,4 +1,4 @@
-# python3 run_flwr_1.py -c config_instances.json -i 1 -x 1
+# python3 run_flwr.py -c config_instances.json -i 1 -x 1
 
 import os
 import sys
@@ -13,7 +13,7 @@ def main(config_path, instance, suffix):
     print(f"Running Flower instance with instance: {instance} and suffix: {suffix}")
 
     config_path = os.path.abspath(config_path)
-    config_dir = os.path.dirname(config_path)
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(config_path), "..")) # Get root eflwr directory
     
     # read json
     try:
@@ -33,14 +33,14 @@ def main(config_path, instance, suffix):
         sys.exit(1)
 
     # get server/client info
-    output_dir = os.path.abspath(os.path.join(config_dir, instance_config["output_dir"])) if instance_config["output_dir"].startswith("./") else instance_config["output_dir"]
+    output_dir = os.path.abspath(os.path.join(root_dir, instance_config["output_dir"])) if instance_config["output_dir"].startswith("./") else instance_config["output_dir"]
     instance_name = instance_config.get("instance", f"default_instance_{instance}")
     server_ip = instance_config["server"]["ip"]
     server_port = instance_config["server"]["port"]
 
     # Convert server args to absolute paths if needed
     server_args = [
-        os.path.abspath(os.path.join(config_dir, arg)) if arg.startswith("./") else arg
+        os.path.abspath(os.path.join(root_dir, arg)) if arg.startswith("./") else arg
         for arg in instance_config["server"]["args"]
     ]
     server_command = [instance_config["server"]["command"], *server_args]
@@ -51,15 +51,13 @@ def main(config_path, instance, suffix):
     for client in clients:
         client_ip = client["ip"]
         client_args = [
-            os.path.abspath(os.path.join(config_dir, arg)) if arg.startswith("./") else arg
+            os.path.abspath(os.path.join(root_dir, arg)) if arg.startswith("./") else arg
             for arg in client["args"]
         ]
         client_command = [client["command"], *client_args, f'"{server_ip}:{server_port}"']
         client_commands.append({"ip": client_ip, "command": client_command})
 
-    # print(server_command, client_commands)
-    # print(output_dir)
-    # return
+
     # Create log for experiment Flower
     current_time = datetime.now().strftime("%Y%m%d_%H%M%S")
     flower_dir = os.path.join(output_dir, f"Flower_{suffix}")

@@ -20,8 +20,8 @@ parser.add_argument("-r", "--repeat", type=int, default=1, required=True, help="
 args = parser.parse_args()
 
 config_path = os.path.abspath(args.config)
-config_dir = os.path.dirname(config_path)
-
+root_dir = os.path.abspath(os.path.join(os.path.dirname(config_path), "..")) # Get root eflwr directory
+print(root_dir)
 try:
     with open(args.config, "r") as file:
         config_data = json.load(file)
@@ -64,10 +64,12 @@ else:
 
 # Log directory
 # log_dir = config["output_dir"]
-log_dir = os.path.abspath(config["output_dir"])
+log_dir = os.path.abspath(os.path.join(root_dir, config["output_dir"])) if config["output_dir"].startswith("./") else config["output_dir"]
 instance_name = config.get("instance", "default_instance")
 flower_log_dir = os.path.join(log_dir, f"Flower_{args.suffix}", f"Flower_instance_{instance_name}", "Expetator")
 os.makedirs(flower_log_dir, exist_ok=True)
+
+print(flower_log_dir)
 
 # Add the configure file to log directory
 config_instance_path = os.path.join(flower_log_dir, f"config_instance_{instance_key}.json")
