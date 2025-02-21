@@ -18,9 +18,14 @@ def create_csv_filepath(strategy_name: str, num_rounds: int) -> str:
     # Determine the parent directory of the current script
     parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-    # Create the "Log_autres" directory if it doesn't exist
-    log_dir = os.path.join(parent_dir, "Log_autres")
-    os.makedirs(log_dir, exist_ok=True)
+    # # Create the "Log_autres" directory if it doesn't exist
+    # log_dir = os.path.join(parent_dir, "Log_autres")
+    # os.makedirs(log_dir, exist_ok=True)
+    
+    log_dir = args.log_dir
+    if log_dir is None:
+        log_dir = os.path.join(parent_dir, "Log_autres")
+        os.makedirs(log_dir, exist_ok=True)
 
     # Generate a timestamp for the file
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -108,6 +113,8 @@ parser.add_argument(
     choices=["fedAvg", "fedMedian", "fedOpt", "fedAdam", "fedAvg2Clients"],  # Add options strategies
     help="Select strategy: fedAvg, fedMedian, fedOpt or fedAdam or fedAvg2Clients",
 )
+
+parser.add_argument("-l", "--log_dir", type=str, default=None, help="Directory to save logs")
 
 # Parse the arguments from the command line
 args = parser.parse_args()

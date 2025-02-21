@@ -174,10 +174,10 @@ cd Run
 ```
 
 ### Step 2. Configure
-Create the JSON configuration file (e.g. `config_instances.json` for CPU and `config_instances_1.json` for GPU) to specify experiment details includes one or more instances.
+Two JSON configuration files (e.g. `config_instances.json` for CPU and `config_instances_1.json` for GPU) to specify experiment details includes one or more instances. 
 
 ```bash
-vim config_instances.json
+cat config_instances.json
 ```
 
 <u>For example</u>: `config_instances.json` provides two examples of instance configuration. All fields are configured except "`output_dir`" and "`args`" must be updated with your directories setting.

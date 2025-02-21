@@ -1,4 +1,4 @@
-# python3 measure.py -c config_instances.json -i 1 -x 1 -r 1
+# python3 measure_instance.py -c config_instances.json -i 1 -x 1 -r 1
 
 import os
 import argparse
@@ -18,6 +18,9 @@ parser.add_argument("-r", "--repeat", type=int, default=1, required=True, help="
 
 # Parse arguments
 args = parser.parse_args()
+
+config_path = os.path.abspath(args.config)
+config_dir = os.path.dirname(config_path)
 
 try:
     with open(args.config, "r") as file:
@@ -60,7 +63,8 @@ else:
     LEVERAGES = []
 
 # Log directory
-log_dir = config["output_dir"]
+# log_dir = config["output_dir"]
+log_dir = os.path.abspath(config["output_dir"])
 instance_name = config.get("instance", "default_instance")
 flower_log_dir = os.path.join(log_dir, f"Flower_{args.suffix}", f"Flower_instance_{instance_name}", "Expetator")
 os.makedirs(flower_log_dir, exist_ok=True)

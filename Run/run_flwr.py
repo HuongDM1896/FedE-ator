@@ -12,6 +12,9 @@ import argparse
 def main(config_path, instance, suffix):
     print(f"Running Flower instance with instance: {instance} and suffix: {suffix}")
 
+    config_path = os.path.abspath(config_path)
+    config_dir = os.path.dirname(config_path)
+    
     # read json
     try:
         with open(config_path, "r") as file:
@@ -30,20 +33,33 @@ def main(config_path, instance, suffix):
         sys.exit(1)
 
     # get server/client info
-    output_dir = instance_config["output_dir"]
+    output_dir = os.path.abspath(os.path.join(config_dir, instance_config["output_dir"])) if instance_config["output_dir"].startswith("./") else instance_config["output_dir"]
     instance_name = instance_config.get("instance", f"default_instance_{instance}")
     server_ip = instance_config["server"]["ip"]
     server_port = instance_config["server"]["port"]
-    server_command = [instance_config["server"]["command"], *instance_config["server"]["args"]]
 
-    clients = instance_config["clients"]
-    client_commands = [
-        {
-            "ip": client["ip"],
-            "command": [client["command"], *client["args"], f'"{server_ip}:{server_port}"']
-        } for client in clients
+    # Convert server args to absolute paths if needed
+    server_args = [
+        os.path.abspath(os.path.join(config_dir, arg)) if arg.startswith("./") else arg
+        for arg in instance_config["server"]["args"]
     ]
+    server_command = [instance_config["server"]["command"], *server_args]
+    
+    # Convert client args to absolute paths if needed
+    clients = instance_config["clients"]
+    client_commands = []
+    for client in clients:
+        client_ip = client["ip"]
+        client_args = [
+            os.path.abspath(os.path.join(config_dir, arg)) if arg.startswith("./") else arg
+            for arg in client["args"]
+        ]
+        client_command = [client["command"], *client_args, f'"{server_ip}:{server_port}"']
+        client_commands.append({"ip": client_ip, "command": client_command})
 
+    # print(server_command, client_commands)
+    # print(output_dir)
+    # return
     # Create log for experiment Flower
     current_time = datetime.now().strftime("%Y%m%d_%H%M%S")
     flower_dir = os.path.join(output_dir, f"Flower_{suffix}")
@@ -55,10 +71,19 @@ def main(config_path, instance, suffix):
         print(f"========== Run Server on {server_ip} ==========")
         server_log_path = os.path.join(log_exp_dir, f"Server_{server_ip}")
         with open(server_log_path, "w") as log_file:
+            server_command_with_log = server_command.copy()  
+            if "logger" in instance_config["server"]["modules"]:  
+                server_command_with_log.extend(["--log_dir", log_exp_dir])  # Nếu có, thêm log_dir
+
             server_process = subprocess.Popen(
-                ["oarsh", server_ip, *server_command],
+                ["oarsh", server_ip, *server_command_with_log],  # Chạy lệnh server (có hoặc không có log_dir)
                 stdout=log_file, stderr=subprocess.STDOUT
             )
+
+            # server_process = subprocess.Popen(
+            #     ["oarsh", server_ip, *server_command],
+            #     stdout=log_file, stderr=subprocess.STDOUT
+            # )
 
         client_processes = []
         for client in client_commands:
