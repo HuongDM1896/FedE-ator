@@ -1,4 +1,4 @@
-#python3 client_1.py <dataset> <id> <total_client> <IP:PORT>
+#python3 client_1.py <dataset> <partition> <client_num> <IP:PORT>
 #python3 client_1.py cifar10 1 3 172.16.66.55:8080
 
 import flwr as fl
@@ -10,18 +10,33 @@ import sys
 # Function to load and partition the dataset based on client_id
 def load_partitioned_data(dataset_name, num_clients, client_id):
     if dataset_name == "cifar10":
+        '''
+        total samples train: 50000
+        total samples test: 10000
+        sample type: animals, vehicles, etc. 
+        '''
         (x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
         x_train = x_train.astype("float32") / 255.0
         x_test = x_test.astype("float32") / 255.0
         num_classes = 10
         input_shape = (32, 32, 3)
     elif dataset_name == "mnist":
+        '''
+        total samples train: 60000
+        total samples test: 10000
+        sample type: handwritten digits
+        '''
         (x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
         x_train = x_train.reshape(-1, 28, 28, 1).astype("float32") / 255.0
         x_test = x_test.reshape(-1, 28, 28, 1).astype("float32") / 255.0
         num_classes = 10
         input_shape = (28, 28, 1)
     elif dataset_name == "cifar100":
+        '''
+        total samples train: 50000
+        total samples test: 10000
+        sample type: animals, objects
+        '''
         (x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar100.load_data()
         x_train = x_train.astype("float32") / 255.0
         x_test = x_test.astype("float32") / 255.0
@@ -30,7 +45,7 @@ def load_partitioned_data(dataset_name, num_clients, client_id):
     else:
         raise ValueError("Dataset not supported. Use 'cifar10', 'mnist', or 'cifar100'.")
     
-    # Partition the dataset among the clients
+    # Partition the dataset among the clients (same data distribution with same number_clients setup)
     total_samples = x_train.shape[0]
     samples_per_client = total_samples // num_clients
 
@@ -39,6 +54,9 @@ def load_partitioned_data(dataset_name, num_clients, client_id):
 
     x_client_train = x_train[start:end]
     y_client_train = y_train[start:end]
+    
+    # x_client_train = x_train
+    # y_client_train = y_train
 
     # Split the client-specific data into training and validation sets
     x_train, x_val, y_train, y_val = train_test_split(x_client_train, y_client_train, test_size=0.2, random_state=42)
@@ -47,7 +65,7 @@ def load_partitioned_data(dataset_name, num_clients, client_id):
 
 # Get command-line arguments: dataset, client_id, num_clients, and server address
 if len(sys.argv) != 5:
-    print("Usage: python3 client.py <dataset> <partition> <client_num> <IP:PORT>")
+    print("Usage: python3 client_1.py <dataset> <partition> <client_num> <IP:PORT>")
     sys.exit(1)
 
 dataset_name = sys.argv[1]
@@ -69,17 +87,17 @@ class FederatedClient(fl.client.NumPyClient):
 
     def fit(self, parameters, config):
         model.set_weights(parameters)
-        model.fit(x_train, y_train, epochs=1, batch_size=32, validation_data=(x_val, y_val))
+        model.fit(x_train, y_train, epochs=5, batch_size=32, validation_data=(x_val, y_val))
         return model.get_weights(), len(x_train), {}
 
     def evaluate(self, parameters, config):
         model.set_weights(parameters)
-        loss, accuracy = model.evaluate(x_test, y_test)
+        loss, accuracy = model.evaluate(x_test, y_test, verbose=0)
         return loss, len(x_test), {"accuracy": float(accuracy)}
 
 # Start Flower client
 if __name__ == "__main__":
     fl.client.start_client(server_address=server_address, 
                            client=FederatedClient(),
-                           max_retries=5,
-                           max_wait_time=10)
+                           max_retries=3, # retry connection to server 3 times
+                           max_wait_time=5) # wait 5 seconds before retrying

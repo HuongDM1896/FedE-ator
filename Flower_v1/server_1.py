@@ -8,7 +8,7 @@ from flwr.server.strategy import Strategy
 from flwr.server.client_manager import ClientManager
 from flwr.server.client_proxy import ClientProxy
 from flwr.server import ServerApp, ServerConfig
-from flwr.server.strategy import FedAvg, FedMedian, FedOpt, FedAdam
+from flwr.server.strategy import FedAvg, FedMedian, FedOpt, FedAdam, FedProx, QFedAvg
 import argparse
 import tensorflow as tf
 import flwr
@@ -110,8 +110,8 @@ parser.add_argument(
     "--strategy",
     type=str,
     default="fedAvg",
-    choices=["fedAvg", "fedMedian", "fedOpt", "fedAdam", "fedAvg2Clients"],  # Add options strategies
-    help="Select strategy: fedAvg, fedMedian, fedOpt or fedAdam or fedAvg2Clients",
+    choices=["fedAvg", "fedMedian", "fedOpt", "fedAdam", "fedAvg2Clients", "fedProx", "QfedAvg"],  # Add options strategies
+    help="Select strategy: fedAvg, fedMedian, fedOpt, fedAdam, fedProx, QfedAvg or fedAvg2Clients",
 )
 
 parser.add_argument("-l", "--log_dir", type=str, default=None, help="Directory to save logs")
@@ -141,24 +141,46 @@ weights = model.get_weights()
 parameters = flwr.common.ndarrays_to_parameters(weights)
 
 # Select the base strategy
-if args.strategy == "fedAvg":
-    base_strategy = FedAvg(evaluate_metrics_aggregation_fn=weighted_average)
-elif args.strategy == "fedAvg2Clients":
+if args.strategy == "fedAvg": 
+    # baseline strategy
     base_strategy = FedAvg(
-        fraction_fit=0.67,
-        min_fit_clients=2,
-        min_available_clients=2,
+        evaluate_metrics_aggregation_fn=weighted_average)
+elif args.strategy == "fedAvg2Clients": 
+    # Custom client num each round
+    base_strategy = FedAvg(
+        fraction_fit=0.67, # 67% of clients agg/fit each round
+        min_fit_clients=2, # At least 2 clients fit each round
+        min_available_clients=2, # At least 2 clients available each round
         evaluate_metrics_aggregation_fn=weighted_average,
     )
 elif args.strategy == "fedMedian":
-    base_strategy = FedMedian(evaluate_metrics_aggregation_fn=weighted_average)
-elif args.strategy == "fedOpt":
+    # robustness strategy
+    base_strategy = FedMedian(
+        evaluate_metrics_aggregation_fn=weighted_average)
+elif args.strategy == "fedOpt": 
+    # server optimization strategy
     base_strategy = FedOpt(
-        evaluate_metrics_aggregation_fn=weighted_average, initial_parameters=parameters
+        evaluate_metrics_aggregation_fn=weighted_average, 
+        initial_parameters=parameters
     )
 elif args.strategy == "fedAdam":
+    # server optimization strategy use Adam
     base_strategy = FedAdam(
-        evaluate_metrics_aggregation_fn=weighted_average, initial_parameters=parameters
+        evaluate_metrics_aggregation_fn=weighted_average, 
+        initial_parameters=parameters
+    )
+elif args.strategy == "fedProx":
+    # regularization strategy
+    base_strategy = FedProx(
+        evaluate_metrics_aggregation_fn=weighted_average, 
+        initial_parameters=parameters,
+        proximal_mu = 0.1
+    )
+elif args.strategy == "QFedAvg":
+    # improve fairness, reduce var_loss strategy
+    base_strategy = QFedAvg(
+        evaluate_metrics_aggregation_fn=weighted_average, 
+        initial_parameters=parameters
     )
 
 

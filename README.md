@@ -9,7 +9,7 @@ This project provides tools to measure the energy consumption of Flower-based fe
 - [Usage](#usage)
   - [FL framework](#fl-framework)
   - [Configure instances for CPU](#configure-instance-for-cpu)
-  - [Configure instances for GPU](#configure-instance-for-gpu)
+  - [Configure instances for GPU](#configure-instance-for-gpu-developing)
   - [Run exp](#run-exp)
 - [Quickstart](#quickstart)
   - [Step 1. Reserve the Hosts in G5K](#step-1-reserve-the-hosts-in-g5k)
@@ -69,7 +69,7 @@ Configure instances of experiment in a json format, structure is shown below.
       ```bash
       bash "$(python3 -c "import expetator, os; print(os.path.join(os.path.dirname(expetator.__file__), 'leverages', 'dvfs_pct.sh'))")" init
       ```
-      - Run this command to get available frequencies:
+      - Run this command to get available 4 frequencies (min, max, 2 in middle):
       ```bash
       python3 get_frequencies.py
       ```
@@ -114,15 +114,26 @@ Configure instances of experiment in a json format, structure is shown below.
     }
     ```
 
-### Configure instance for GPU
+### Configure instance for GPU (*developing)
 
 - The configuration is as same CPU, except **dvfs** role. In GPU config, the role is **dvfs_gpu**.  
-Choose only one in 3 settings (steps - zoomfrom - zoomto use for one setting).
+Choose only one in 3 settings:
     - `dummy`: for testing in min and max GPU freq (`false` or `true`).
     - `baseline`: for testing in max GPU freq (`false` or `true`).
-    - `steps`: steps to jump in range/window of frequencies (int).
-    - `zoomfrom`: freq start
-    - `zoomto`: freq stop
+    - last setting includes 3 parameters: test with the all freqs in the range. To disable this setting, set the `zoomfrom` and `zoomto` are same values.  
+      - `steps`: steps to jump in range/window of frequencies (int).  
+      - `zoomfrom`: freq start  
+      - `zoomto`: freq stop  
+    *example:*  
+        - list of freq available [1, 1.1, 1.2, 1.9, 2.5, 2.7] GHz  
+        - with `zoomfrom` = 1.1, `zoomto` = 2.7 and `steps` = 2  
+        - list of tested freq returns [1.1, 1.9, 2,7]  
+
+    **Remark:** check the available frequencies before using option `frequencies`.
+    Run below cmd:
+    ```bash
+    nvidia-smi -i 0 --query-supported-clocks=gr --format=csv,noheader,nounits | tr '\n' ' '
+    ```
 
   ```json
   "dvfs_gpu": {
@@ -168,6 +179,8 @@ Reserve 4 hosts (GPU) (1 server + 3 clients) for 2 hours:
 ```bash
 oarsub -I -t exotic -p "gpu_count>0" -l {"cluster='drac'"}/host=4 # grenoble
 ```
+
+**Remark**: for now only 2 clusters, `chifflot` in Lille and `drac` in Grenoble are available for testing in more than 3 GPU nodes, maximum is 8 (`chifflot`) or 12 (`drac`) nodes.
 
 Make sure your are in`eflwr/Run/`:
 ```bash
