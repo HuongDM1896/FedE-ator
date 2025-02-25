@@ -22,7 +22,7 @@ def main():
     args = parser.parse_args()
 
     # Path to the combined config.json file
-    config_path = parser.config
+    config_path = args.config
 
     # Read the config.json file
     try:

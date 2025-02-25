@@ -188,15 +188,17 @@ cd Run
 ```
 
 ### Step 2. Configure
-Two JSON configuration files (e.g. `config_instances.json` for CPU and `config_instances_1.json` for GPU) to specify experiment details includes one or more instances. 
+Two JSON configuration files (e.g. `config_instances_CPU.json` for CPU and `config_instances_GPU.json` for GPU) to specify experiment details includes one or more instances. 
 
 ```bash
-cat config_instances.json
+cat config_instances_CPU.json
 ```
 
-<u>For example</u>: `config_instances.json` provides two examples of instance configuration. All fields are configured except "`output_dir`" and "`args`" must be updated with your directories setting.
+<u>For example</u>: `config_instances_CPU.json` provides two examples of instance configuration.
 - instance "`1`": fedAvg, cifar10, dvfs with min and max CPU freq, 1 round.
 - instance "`2`": fedAvg2Clients, cifar10, dvfs with min and max CPU freq, 1 round.
+
+Total test time is about 5 minutes.
 
 ### Step 3. Collect IP
 
@@ -207,19 +209,19 @@ uniq $OAR_NODEFILE > nodelist
 
 Automatically populate missing IP addresses in the JSON file:
 ```bash
-python3 collect_ip.py -n nodelist -c config_instances.json
+python3 collect_ip.py -n nodelist -c config_instances_CPU.json
 ```
 
 ### Step 4. Run the Campaign or Single Instance
 
 Run single instance with instance `1`, and 2 repetitions:
 ```bash
-python3 measure_instance.py -c config_instances.json -i 1 -x SingleTest -r 2
+python3 measure_instance.py -x SingleTest -c config_instances_CPU.json -i 1 -r 2
 ```
 
 Run a campaign with all instances (`1` and `2`), and 2 repetitions:
 ```bash
-python3 measure_campaign.py -x CampaignTest -c config_instances.json -r 2
+python3 measure_campaign.py -x CampaignTest -c config_instances_CPU.json -r 2
 ```
 
 ### Step 5. Output
@@ -229,10 +231,10 @@ The logs and energy monitoring data will be saved in the directory specified in 
 Output dir structure:
 
 ```plaintext
-/Flower_<x>
-├── Flower_instance_<instance_name>
+Log/Flower_CampaignTest
+├── Flower_instance_Flower_instance_fedAvg_cifar10
 │   ├── Expetator
-|   |   ├── config_instance*.json
+|   |   ├── config_instance_1.json
 │   ├── Expetator_<host_info>_<timestamp>_mojitos: mojitos outputs
 │   ├── Expetator_<host_info>_<timestamp>_power: wattmetter outputs
 │   ├── Expetator_<host_info>_<timestamp>: measurement log
@@ -243,7 +245,8 @@ Output dir structure:
 │   ├── Flwr_<timestamp>
 │   │   ├── Client_<ip>
 │   │   ├── Server_<ip>
-│── Flower_instance_<instance_name>
+│── Flower_instance_Flower_instance_fedAvg2Clients_cifar10
+...
 ```
 
 ### Step 6. Clean Up

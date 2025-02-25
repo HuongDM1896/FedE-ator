@@ -5,7 +5,7 @@ import argparse
 import json
 import time
 import expetator.experiment as experiment
-from expetator.monitors import Mojitos
+from expetator.monitors import Mojitos, kwollect
 from expetator.leverages import Dvfs, GpuClock
 #import run_flwr as run_flwr
 
@@ -99,6 +99,7 @@ if __name__ == "__main__":
         flower_log_dir, 
         [DemoBench()],
         leverages= LEVERAGES,
-        monitors=[Mojitos(sensor_set={'user', 'rxp', 'dram0'})],
+        monitors=[Mojitos(sensor_set={'user', 'rxp', 'dram0'}),
+        kwollect.Power(metric=kwollect.get_g5k_target_metric())],
         times=args.repeat
     )
