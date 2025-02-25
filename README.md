@@ -71,7 +71,7 @@ Configure instances of experiment in a json format, structure is shown below.
       ```
       - Run this command to get available 4 frequencies (min, max, 2 in middle):
       ```bash
-      python3 get_frequencies.py
+      python3 get_freq.py
       ```
       - Update extraced frequencies value to configure files.
   - Structure of json config:
