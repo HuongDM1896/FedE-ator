@@ -198,8 +198,6 @@ cat config_instances_CPU.json
 - instance "`1`": fedAvg, cifar10, dvfs with min and max CPU freq, 1 round.
 - instance "`2`": fedAvg2Clients, cifar10, dvfs with min and max CPU freq, 1 round.
 
-Total test time is about 5 minutes.
-
 ### Step 3. Collect IP
 
 Run the following command to collect/generate a node list:
@@ -224,14 +222,16 @@ Run a campaign with all instances (`1` and `2`), and 2 repetitions:
 python3 measure_campaign.py -x CampaignTest -c config_instances_CPU.json -r 2
 ```
 
+**Note**: Running single instance takes about 6 mins (1 round (80s) * 2 repetitions * 2 freqs = 320s). Running a campaign (2 instances) takes about 12 mins. 
+
 ### Step 5. Output
 
 The logs and energy monitoring data will be saved in the directory specified in the JSON configuration.
 
-Output dir structure:
+Output dir structure for demo single instance: Log/Flower_SingleTest/Flower_instance_Flower_instance_fedAvg_cifar10
 
 ```plaintext
-Log/Flower_CampaignTest
+Log/Flower_SingleTest
 ├── Flower_instance_Flower_instance_fedAvg_cifar10
 │   ├── Expetator
 |   |   ├── config_instance_1.json
@@ -245,10 +245,15 @@ Log/Flower_CampaignTest
 │   ├── Flwr_<timestamp>
 │   │   ├── Client_<ip>
 │   │   ├── Server_<ip>
-│── Flower_instance_Flower_instance_fedAvg2Clients_cifar10
 ...
 ```
+Output dir structure for demo campaign, includes 2 folders for 2 instances:
 
+```plaintext
+Log/Flower_CampaignTest
+├── Flower_instance_Flower_instance_fedAvg_cifar10
+├── Flower_instance_Flower_instance_fedAvg2Clients_cifar10
+...
 ### Step 6. Clean Up
 
 After the experiment, exit the host and kill job if needed:
