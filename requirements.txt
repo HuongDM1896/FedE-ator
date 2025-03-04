@@ -1,6 +1,6 @@
 flwr==1.13.0
 flwr-datasets==0.4.0
-expetator
+expetator==0.3.25
 tensorflow>=2.16.1,<2.17.0
 tensorflow-datasets==4.4.0
 tensorboard>=2.16.2,<2.17.0
