@@ -285,7 +285,7 @@ Output dir structure for demo campaign, includes 2 folders for 2 instances:
 Log/Flower_CampaignTest
 ├── Flower_instance_Flower_instance_fedAvg_cifar10
 ├── Flower_instance_Flower_instance_fedAvg2Clients_cifar10
-...
+```
 ### Step 6. Clean Up
 
 After the experiment, exit the host and kill job if needed:
