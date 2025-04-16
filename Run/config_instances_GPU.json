@@ -18,6 +18,7 @@
                     "-s fedAvg"
                 ],
                 "ip": "172.16.66.76",
+                "modules": ["logger"],
                 "port": 8080
                 },
             "clients": [
@@ -74,6 +75,7 @@
                     "-s fedAvg2Clients"
                 ],
                 "ip": "172.16.66.76",
+                "modules": ["logger"],
                 "port": 8080
             },
             "clients": [
