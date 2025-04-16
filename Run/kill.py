@@ -1,66 +1,76 @@
+# python3 kill.py --config ./config_instances_lille.json --user mdo --serverkey "python3 /home/mdo/eflwr/Flower_v1/server_1.py" --clientkey "/home/mdo/eflwr/Flower_v1/client_1.py"
+#!/usr/bin/env python3
+
 import os
 import subprocess
 import json
+import argparse
 from pathlib import Path
 
-# Determine script directory
-current_dir = Path(__file__).resolve().parent
-parent_dir = current_dir.parent
+def parse_args():
+    parser = argparse.ArgumentParser(description="Kill background jobs by keyword and user")
+    parser.add_argument("--config", required=True, help="Path to the config JSON file")
+    parser.add_argument("--user", required=True, help="Username to filter processes")
+    parser.add_argument("--serverkey", required=True, help="Keyword to identify server process")
+    parser.add_argument("--clientkey", required=True, help="Keyword to identify client processes")
+    return parser.parse_args()
 
-# Path to the config.json file
-config_path = os.path.join(current_dir, "config.json")
-
-# Read the configuration
-with open(config_path, "r") as file:
-    config = json.load(file)
-
-# Get server and client details
-server_ip = config["server"]["ip"]
-server_args = " ".join(config["server"]["args"])
-server_keyword = "server.py"
-
-client_details = [
-    {"ip": client["ip"], "keyword": f"{client['command']} {' '.join(client['args'])}"}
-    for client in config["clients"]
-]
-
-def check_and_kill_process(host, keyword):
+def check_and_kill_process(host, keyword, user):
     """
-    Check for processes matching the keyword on the host and kill them.
+    Check for processes matching the keyword on the host and kill them (only for the given user).
     """
     try:
-        print(f"========== Checking processes on {host} ==========")
-        
-        # Command to grep processes
-        grep_command = f"oarsh {host} pgrep -fa '{keyword}'"
-        
-        # Get process details
+        print(f"\n========== Checking processes on {host} for user '{user}' ==========")
+
+        current_pid = str(os.getpid())
+
+        # Command to find processes by user and keyword
+        grep_command = f"oarsh {host} pgrep -u {user} -fa '{keyword}'"
+
         result = subprocess.run(grep_command, shell=True, text=True, capture_output=True)
-        
+
         if result.returncode == 0 and result.stdout.strip():
-            # Extract process details (PID and process name)
             process_lines = result.stdout.strip().split("\n")
             for line in process_lines:
                 pid, process_name = line.split(" ", 1)
-                print(f"Found process on {host}: PID={pid}, Process={process_name}")
+
+                if pid == current_pid:
+                    print(f"Skipping current script process (PID={pid})")
+                    continue
+
+                print(f"Found process: PID={pid}, Process={process_name}")
                 
-                # Kill the process
                 kill_command = f"oarsh {host} kill -9 {pid}"
                 subprocess.run(kill_command, shell=True)
                 print(f"Killed process {pid} on {host}")
         else:
-            print(f"No matching processes found on {host}.")
+            print("No matching processes found.")
     except Exception as e:
-        print(f"An error occurred on {host}: {e}")
+        print(f"Error on host {host}: {e}")
 
-# Check and kill processes on the server
-check_and_kill_process(server_ip, server_keyword)
+def main():
+    args = parse_args()
 
-# Check and kill processes on each client
-for client in client_details:
-    client_ip = client["ip"]
-    client_keyword = "client"
-    if client_ip:
-        check_and_kill_process(client_ip, client_keyword)
+    # Load config
+    config_path = Path(args.config).resolve()
+    with open(config_path, "r") as file:
+        config = json.load(file)["instances"]["1"]
 
-print("========== Process Management Completed ==========")
+    # Get server IP
+    server_ip = config["server"]["ip"]
+
+    # Get client list
+    client_details = [client["ip"] for client in config["clients"]]
+
+    # Kill server processes
+    check_and_kill_process(server_ip, args.serverkey, args.user)
+
+    # Kill client processes
+    for client_ip in client_details:
+        if client_ip:
+            check_and_kill_process(client_ip, args.clientkey, args.user)
+
+    print("\n========== Process Management Completed ==========")
+
+if __name__ == "__main__":
+    main()

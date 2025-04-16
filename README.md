@@ -210,6 +210,7 @@ oarsub -I -l host=4,walltime=2
 Reserve 4 hosts (GPU) (1 server + 3 clients) for 2 hours:
 ```bash
 oarsub -I -t exotic -p "gpu_count>0" -l {"cluster='drac'"}/host=4 # grenoble
+oarsub -I -p "gpu_count>0" -l {"cluster='chifflot'"}/host=4 # lille
 ```
 
 **Remark**: for now only 2 clusters, `chifflot` in Lille and `drac` in Grenoble are available for testing in more than 3 GPU nodes, maximum is 8 (`chifflot`) or 12 (`drac`) nodes.
