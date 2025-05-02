@@ -1,0 +1,8 @@
+flwr==1.13.0
+flwr-datasets==0.4.0
+expetator==0.3.25
+tensorflow[and-cuda]>=2.16.1,<2.17.0
+tensorflow-datasets==4.4.0
+tensorboard>=2.16.2,<2.17.0
+scikit-learn==1.1.3  
+numpy>=1.23.0,<1.24.0 
