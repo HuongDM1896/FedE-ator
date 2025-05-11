@@ -1,114 +1,69 @@
 {
     "instances": {
         "1": {
-            "instance": "fedAvg_cifar10",
-            "output_dir": "./Log",
-            "dvfs_cpu": {
-                "dummy": false,
-                "baseline": false,
-                "frequencies": [1200000,1500000,1800000,2100000]
-            },
-            "server": {
-                "command": "python3",
-                "args": [
-                    "./Flower_v1/server_1.py",
-                    "-r 15",
-                    "-s fedAvg"
-                ],
-                "ip": "172.16.66.76",
-                "modules": ["logger"],
-                "port": 8080
+            "clients": [
+                {
+                    "args": [
+                        "./FedAvg/run_client.py",
+                        "0"
+                    ],
+                    "command": "python3",
+                    "ip": "172.16.52.14",
+                    "name": "client0"
                 },
-            "clients": [
-            {
-                "name": "client1",
-                "command": "python3",
-                "args": [
-                    "./Flower_v1/client_1.py",
-                    "cifar10",
-                    "0",
-                    "3"
-                ],
-                "ip": "172.16.66.77"
-            },
-            {
-                "name": "client2",
-                "command": "python3",
-                "args": [
-                    "./Flower_v1/client_1.py",
-                    "cifar10",
-                    "1",
-                    "3"
-                ],
-                "ip": "172.16.66.78"
-            },
-            {
-                "name": "client3",
-                "command": "python3",
-                "args": [
-                    "./Flower_v1/client_1.py",
-                    "cifar10",
-                    "2",
-                    "3"
-                ],
-                "ip": "172.16.66.79"
-            }
-            ]
-        },
-        "2": {
-            "instance": "fedAvg2Clients_cifar10",
-            "output_dir": "./Log",
+                {
+                    "args": [
+                        "./FedAvg/run_client.py",
+                        "1"
+                    ],
+                    "command": "python3",
+                    "ip": "172.16.52.15",
+                    "name": "client1"
+                },
+                {
+                    "args": [
+                        "./FedAvg/run_client.py",
+                        "2"
+                    ],
+                    "command": "python3",
+                    "ip": "172.16.48.11",
+                    "name": "client2"
+                },
+                {
+                    "args": [
+                        "./FedAvg/run_client.py",
+                        "3"
+                    ],
+                    "command": "python3",
+                    "ip": "172.16.48.15",
+                    "name": "client3"
+                },
+                {
+                    "args": [
+                        "./FedAvg/run_client.py",
+                        "4"
+                    ],
+                    "command": "python3",
+                    "ip": "172.16.48.7",
+                    "name": "client4"
+                }
+            ],
             "dvfs_cpu": {
-                "dummy": false,
                 "baseline": false,
-                "frequencies": [1200000,1500000,1800000,2100000]
+                "dummy": false,
+                "frequencies": null
             },
+            "instance": "FedAvg",
+            "output_dir": "./meter_logs",
             "server": {
-                "command": "python3",
                 "args": [
-                    "./Flower_v1/server_1.py",
-                    "-r 15",
-                    "-s fedAvg2Clients"
+                    "./FedAvg/run_server.py"
                 ],
-                "ip": "172.16.66.76",
-                "modules": ["logger"],
+                "command": "python3",
+                "ip": "172.16.51.3",
+                "modules": [],
                 "port": 8080
-            },
-            "clients": [
-            {
-                "name": "client1",
-                "command": "python3",
-                "args": [
-                    "./Flower_v1/client_1.py",
-                    "cifar10",
-                    "0",
-                    "3"
-                ],
-                "ip": "172.16.66.77"
-            },
-            {
-                "name": "client2",
-                "command": "python3",
-                "args": [
-                    "./Flower_v1/client_1.py",
-                    "cifar10",
-                    "1",
-                    "3"
-                ],
-                "ip": "172.16.66.78"
-            },
-            {
-                "name": "client3",
-                "command": "python3",
-                "args": [
-                    "./Flower_v1/client_1.py",
-                    "cifar10",
-                    "2",
-                    "3"
-                ],
-                "ip": "172.16.66.79"
             }
-            ]
         }
     }
 }
